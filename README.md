@@ -4,6 +4,26 @@ A Python stream processor that detects faults and classifies component condition
 
 **Release scope: supervised monitoring pilot.** The model has been evaluated on one laboratory rig. Independent healthy runs, other machines and field fault-onset labels are still missing. It is not validated for autonomous shutdown or safety control. See [pilot operation and release gates](docs/pilot-operation.md).
 
+## Example stream output
+
+The synthetic stream test feeds one sensor record per second. It uses a preset weak-pump-leakage model to exercise the five-sample window and the component alert.
+
+| Seconds since first sample | PS1 pressure | Detector status |
+| --- | ---: | --- |
+| 0–3 | 1.0 bar each | `warming_up` |
+| 4 | 1.0 bar | `fault` · pump weak leakage |
+
+```json
+{
+  "machine_id": "rig",
+  "timestamp_ms": 4000,
+  "status": "fault",
+  "faults": ["pump"]
+}
+```
+
+The JSON excerpt shows the alert fields. The full result includes the conditions for each component. [Stream test](tests/test_stream.py#L79-L98) · [UCI evaluation](#reference-run)
+
 For deployment, use the strict [`release` / `serve` workflow](docs/service.md). It binds model, report and source identity, snapshots approved machine configuration, enforces acquisition quality and terminates on blocked output. The replay commands below retain their development behavior.
 
 ## Run the project
